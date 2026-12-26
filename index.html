@@ -1097,14 +1097,31 @@
       const res = await fetch(`${FIREBASE_DB_URL}/leaderboard.json`);
       if (!res.ok) throw new Error('DB Read Error');
       const data = await res.json();
+
       if (data && typeof data === 'object') {
         serverPlayers = data;
+      } else {
+        serverPlayers = {};
       }
-      serverPlayers[playerId] = {
-        name: playerName,
-        credits: credits,
-        updatedAt: Date.now()
-      };
+
+      if (serverPlayers[playerId]) {
+        const dbCredits = Number(serverPlayers[playerId].credits);
+        const dbName = serverPlayers[playerId].name;
+
+        if (!isSpinning && !isNaN(dbCredits) && dbCredits !== credits) {
+          credits = dbCredits;
+          localStorage.setItem('mega_slot_credits', credits);
+          document.getElementById('credit-display').innerText = credits.toLocaleString();
+        }
+        if (dbName && dbName !== playerName) {
+          playerName = dbName;
+          localStorage.setItem('mega_slot_nickname', playerName);
+        }
+      } else {
+        await syncScoreToFirebase();
+        return;
+      }
+
       setSyncStatus(true, 'LIVE DB');
       renderRanking();
     } catch (err) {
@@ -1213,7 +1230,7 @@
 
   setInterval(() => {
     fetchLeaderboardFromFirebase();
-  }, 3000);
+  }, 2500);
 
   function adjustBet(delta) {
     if (isSpinning) return;
@@ -1570,7 +1587,8 @@
   }
 
   initReels();
-  updateHUD();
+  document.getElementById('credit-display').innerText = credits.toLocaleString();
+  document.getElementById('bet-display').innerText = bet.toLocaleString();
   fetchLeaderboardFromFirebase();
 </script>
 </body>
