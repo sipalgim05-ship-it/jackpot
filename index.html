@@ -921,17 +921,26 @@
     { icon: '7️⃣', weight: 4 }
   ];
 
-  let playerId = localStorage.getItem('mega_slot_uid');
-  if (!playerId) {
-    playerId = 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 7);
-    localStorage.setItem('mega_slot_uid', playerId);
+  function getOrCreatePlayerId() {
+    let uid = localStorage.getItem('mega_slot_uid');
+    if (!uid) {
+      uid = 'user_' + Math.random().toString(36).substring(2, 10);
+      localStorage.setItem('mega_slot_uid', uid);
+    }
+    return uid;
   }
 
-  let playerName = localStorage.getItem('mega_slot_nickname');
-  if (!playerName) {
-    playerName = '플레이어_' + Math.floor(100 + Math.random() * 900);
-    localStorage.setItem('mega_slot_nickname', playerName);
+  function getOrCreatePlayerName() {
+    let name = localStorage.getItem('mega_slot_nickname');
+    if (!name) {
+      name = '유저_' + Math.floor(1000 + Math.random() * 9000);
+      localStorage.setItem('mega_slot_nickname', name);
+    }
+    return name;
   }
+
+  const playerId = getOrCreatePlayerId();
+  let playerName = getOrCreatePlayerName();
 
   let credits = parseInt(localStorage.getItem('mega_slot_credits'));
   if (isNaN(credits)) credits = 10000;
@@ -945,6 +954,7 @@
   let countUpFrame = null;
   let prevRankMap = {};
   let serverPlayers = {};
+  let hasPlayedOnce = localStorage.getItem('mega_slot_played') === 'true';
 
   function initAudio() {
     if (!audioCtx) {
@@ -1072,6 +1082,8 @@
   }
 
   async function syncScoreToFirebase() {
+    if (!hasPlayedOnce) return;
+
     serverPlayers[playerId] = {
       name: playerName,
       credits: credits,
@@ -1105,6 +1117,8 @@
       }
 
       if (serverPlayers[playerId]) {
+        hasPlayedOnce = true;
+        localStorage.setItem('mega_slot_played', 'true');
         const dbCredits = Number(serverPlayers[playerId].credits);
         const dbName = serverPlayers[playerId].name;
 
@@ -1117,9 +1131,6 @@
           playerName = dbName;
           localStorage.setItem('mega_slot_nickname', playerName);
         }
-      } else {
-        await syncScoreToFirebase();
-        return;
       }
 
       setSyncStatus(true, 'LIVE DB');
@@ -1153,6 +1164,8 @@
     if (val) {
       playerName = val;
       localStorage.setItem('mega_slot_nickname', playerName);
+      hasPlayedOnce = true;
+      localStorage.setItem('mega_slot_played', 'true');
     }
     document.getElementById('nick-editor').classList.remove('open');
     playTone(660, 'sine', 0.08, 0.12);
@@ -1181,7 +1194,7 @@
     });
 
     if (topList.length === 0) {
-      listEl.innerHTML = '<div class="rank-empty">등록된 플레이어가 없습니다.</div>';
+      listEl.innerHTML = '<div class="rank-empty">레버를 당겨 첫 랭킹에 등록해 보세요!</div>';
       return;
     }
 
@@ -1379,6 +1392,9 @@
       showBanner("크레딧이 부족합니다! 하단 무료 충전을 이용하세요.", false);
       return;
     }
+
+    hasPlayedOnce = true;
+    localStorage.setItem('mega_slot_played', 'true');
 
     isSpinning = true;
     credits -= bet;
