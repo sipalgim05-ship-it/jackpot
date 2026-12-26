@@ -1069,10 +1069,10 @@
   <div class="update-box">
     <div class="update-header">
       <h3 class="update-title">📢 업데이트 안내</h3>
-      <span class="update-ver">v1.5.0</span>
+      <span class="update-ver">v1.5.1</span>
     </div>
     <ul class="update-list">
-      <li><b>당첨 확률 대폭 상향:</b> 트리플(3개 일치) 및 잭팟 등장 확률이 크게 높아져 더욱 시원한 손맛을 즐길 수 있습니다.</li>
+      <li><b>당첨 확률 밸런스 조정:</b> 너무 쉽게 크레딧이 불어나지 않도록 트리플 및 잭팟 등장 확률을 현실적인 수준으로 조절했습니다.</li>
       <li><b>고유 계정 로그인 도입:</b> 중복 닉네임 사용이 제한되며 비밀번호로 내 자산을 안전하게 보호할 수 있습니다.</li>
       <li><b>실시간 자산 랭킹 고도화:</b> 서버 DB와 연동되어 접속 중인 유저들의 순위 변동이 실시간으로 반영됩니다.</li>
       <li><b>무료 충전 조건 개편:</b> 보유 크레딧이 10 미만일 때만 구제 지원금(+5,000)을 받을 수 있습니다.</li>
@@ -1175,15 +1175,15 @@
 
 <script>
   const FIREBASE_DB_URL = "https://jackpot-743a0-default-rtdb.asia-southeast1.firebasedatabase.app";
-  const UPDATE_LOG_VERSION = "v1.5.0";
+  const UPDATE_LOG_VERSION = "v1.5.1";
 
   const SYMBOLS = [
-    { icon: '🍒', weight: 28 },
-    { icon: '🍋', weight: 22 },
-    { icon: '🔔', weight: 18 },
-    { icon: '👑', weight: 14 },
-    { icon: '💎', weight: 11 },
-    { icon: '7️⃣', weight: 7 }
+    { icon: '🍒', weight: 38 },
+    { icon: '🍋', weight: 28 },
+    { icon: '🔔', weight: 16 },
+    { icon: '👑', weight: 10 },
+    { icon: '💎', weight: 5 },
+    { icon: '7️⃣', weight: 3 }
   ];
 
   let playerId = localStorage.getItem('mega_slot_uid') || '';
@@ -1755,11 +1755,11 @@
 
   function generateSpinOutcome() {
     const roll = Math.random();
-    if (roll < 0.55) {
+    if (roll < 0.14) {
       const winSym = pickWeightedSymbol();
       return [winSym, winSym, winSym];
     }
-    if (roll < 0.80) {
+    if (roll < 0.34) {
       const nonCherries = SYMBOLS.filter(s => s.icon !== '🍒');
       const otherSym = nonCherries[Math.floor(Math.random() * nonCherries.length)].icon;
       const arr = ['🍒', '🍒', otherSym];
@@ -1769,7 +1769,16 @@
       }
       return arr;
     }
-    return [pickWeightedSymbol(), pickWeightedSymbol(), pickWeightedSymbol()];
+    while (true) {
+      const a = pickWeightedSymbol();
+      const b = pickWeightedSymbol();
+      const c = pickWeightedSymbol();
+      const isTriple = (a === b && b === c);
+      const cherryCnt = [a, b, c].filter(x => x === '🍒').length;
+      if (!isTriple && cherryCnt < 2) {
+        return [a, b, c];
+      }
+    }
   }
 
   function showBanner(text, isWin) {
