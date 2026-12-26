@@ -1069,13 +1069,13 @@
   <div class="update-box">
     <div class="update-header">
       <h3 class="update-title">📢 업데이트 안내</h3>
-      <span class="update-ver">v1.4.0</span>
+      <span class="update-ver">v1.5.0</span>
     </div>
     <ul class="update-list">
+      <li><b>당첨 확률 대폭 상향:</b> 트리플(3개 일치) 및 잭팟 등장 확률이 크게 높아져 더욱 시원한 손맛을 즐길 수 있습니다.</li>
       <li><b>고유 계정 로그인 도입:</b> 중복 닉네임 사용이 제한되며 비밀번호로 내 자산을 안전하게 보호할 수 있습니다.</li>
       <li><b>실시간 자산 랭킹 고도화:</b> 서버 DB와 연동되어 접속 중인 유저들의 순위 변동이 실시간으로 반영됩니다.</li>
       <li><b>무료 충전 조건 개편:</b> 보유 크레딧이 10 미만일 때만 구제 지원금(+5,000)을 받을 수 있습니다.</li>
-      <li><b>물리 레버 & 사운드 개선:</b> 당기는 깊이에 반응하는 레버와 릴 정지 타격음이 적용되었습니다.</li>
     </ul>
     <button class="update-confirm" onclick="closeUpdateLog()">확인 (다시 보지 않기)</button>
   </div>
@@ -1175,15 +1175,15 @@
 
 <script>
   const FIREBASE_DB_URL = "https://jackpot-743a0-default-rtdb.asia-southeast1.firebasedatabase.app";
-  const UPDATE_LOG_VERSION = "v1.4.0";
+  const UPDATE_LOG_VERSION = "v1.5.0";
 
   const SYMBOLS = [
-    { icon: '🍒', weight: 32 },
-    { icon: '🍋', weight: 26 },
+    { icon: '🍒', weight: 28 },
+    { icon: '🍋', weight: 22 },
     { icon: '🔔', weight: 18 },
-    { icon: '👑', weight: 12 },
-    { icon: '💎', weight: 8 },
-    { icon: '7️⃣', weight: 4 }
+    { icon: '👑', weight: 14 },
+    { icon: '💎', weight: 11 },
+    { icon: '7️⃣', weight: 7 }
   ];
 
   let playerId = localStorage.getItem('mega_slot_uid') || '';
@@ -1753,6 +1753,25 @@
     return '🍒';
   }
 
+  function generateSpinOutcome() {
+    const roll = Math.random();
+    if (roll < 0.55) {
+      const winSym = pickWeightedSymbol();
+      return [winSym, winSym, winSym];
+    }
+    if (roll < 0.80) {
+      const nonCherries = SYMBOLS.filter(s => s.icon !== '🍒');
+      const otherSym = nonCherries[Math.floor(Math.random() * nonCherries.length)].icon;
+      const arr = ['🍒', '🍒', otherSym];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+    return [pickWeightedSymbol(), pickWeightedSymbol(), pickWeightedSymbol()];
+  }
+
   function showBanner(text, isWin) {
     const banner = document.getElementById('banner');
     banner.innerText = text;
@@ -1881,7 +1900,7 @@
       document.getElementById(`win-${i}`).classList.remove('win-glow');
     }
 
-    const targets = [pickWeightedSymbol(), pickWeightedSymbol(), pickWeightedSymbol()];
+    const targets = generateSpinOutcome();
     const stopCounts = [16, 24, 32];
 
     for (let i = 0; i < 3; i++) {
