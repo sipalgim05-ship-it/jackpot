@@ -45,6 +45,101 @@
     z-index: 1000;
   }
 
+  .auth-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 2, 10, 0.92);
+    backdrop-filter: blur(8px);
+    z-index: 2000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+  }
+
+  .auth-modal-backdrop.hidden {
+    display: none;
+  }
+
+  .auth-box {
+    width: 100%;
+    max-width: 380px;
+    background: linear-gradient(180deg, #24123d 0%, #120821 100%);
+    border: 3px solid var(--gold);
+    border-radius: 20px;
+    padding: 24px 20px;
+    box-shadow: 0 0 40px rgba(255, 0, 85, 0.45), inset 0 0 20px rgba(255, 215, 0, 0.2);
+    text-align: center;
+  }
+
+  .auth-title {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--gold);
+    margin: 0 0 6px 0;
+    letter-spacing: 1px;
+  }
+
+  .auth-desc {
+    font-size: 12px;
+    color: #c8b8e6;
+    margin-bottom: 18px;
+    line-height: 1.4;
+  }
+
+  .auth-field {
+    width: 100%;
+    background: #0c0617;
+    border: 2px solid #453069;
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    outline: none;
+    font-family: inherit;
+    user-select: text;
+    transition: border-color 0.2s;
+  }
+
+  .auth-field:focus {
+    border-color: var(--neon-cyan);
+  }
+
+  .auth-error {
+    min-height: 18px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #ff4d6d;
+    margin-bottom: 10px;
+  }
+
+  .auth-submit {
+    width: 100%;
+    background: linear-gradient(180deg, #ff1e6e 0%, #b80042 100%);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 13px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 4px 16px rgba(255, 0, 85, 0.5);
+    transition: transform 0.1s;
+  }
+
+  .auth-submit:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .auth-submit:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
   .machine-wrapper {
     position: relative;
     display: flex;
@@ -527,6 +622,11 @@
     background: rgba(255, 170, 0, 0.12);
   }
 
+  .header-actions {
+    display: flex;
+    gap: 5px;
+  }
+
   .btn-nick {
     background: rgba(255, 215, 0, 0.15);
     border: 1px solid var(--gold-mid);
@@ -543,14 +643,36 @@
     background: rgba(255, 215, 0, 0.3);
   }
 
+  .btn-logout {
+    background: rgba(255, 0, 85, 0.15);
+    border: 1px solid #ff4d6d;
+    color: #ff8fa3;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .btn-logout:hover {
+    background: rgba(255, 0, 85, 0.3);
+  }
+
   .nick-editor {
     display: none;
+    flex-direction: column;
     gap: 6px;
     margin-bottom: 10px;
   }
 
   .nick-editor.open {
     display: flex;
+  }
+
+  .nick-row {
+    display: flex;
+    gap: 6px;
   }
 
   .nick-input {
@@ -577,6 +699,13 @@
     font-weight: 900;
     cursor: pointer;
     font-family: inherit;
+  }
+
+  .nick-msg {
+    font-size: 11px;
+    color: #ff4d6d;
+    font-weight: 700;
+    min-height: 14px;
   }
 
   .ranking-list {
@@ -823,6 +952,20 @@
 
 <canvas id="fx-canvas"></canvas>
 
+<div class="auth-modal-backdrop" id="auth-modal">
+  <div class="auth-box">
+    <h2 class="auth-title">ROYAL VIP ACCESS</h2>
+    <p class="auth-desc">
+      고유 닉네임과 비밀번호를 입력하세요.<br>
+      신규 닉네임은 자동 가입되며, 기존 닉네임은 비밀번호 일치 시 로그인됩니다.
+    </p>
+    <input type="text" class="auth-field" id="auth-nick" maxlength="10" placeholder="닉네임 (2~10자, 중복 불가)">
+    <input type="password" class="auth-field" id="auth-pw" maxlength="20" placeholder="비밀번호 (4자 이상)">
+    <div class="auth-error" id="auth-error"></div>
+    <button class="auth-submit" id="auth-submit" onclick="handleAuthSubmit()">입장하기</button>
+  </div>
+</div>
+
 <div class="machine-wrapper">
   <div class="machine-cabinet" id="cabinet">
     <div class="bulb-strip" id="bulb-strip"></div>
@@ -883,12 +1026,18 @@
           <span>실시간 자산 랭킹</span>
           <span class="sync-badge" id="sync-badge">LIVE DB</span>
         </div>
-        <button class="btn-nick" onclick="toggleNickEditor()">닉네임 변경</button>
+        <div class="header-actions">
+          <button class="btn-nick" onclick="toggleNickEditor()">닉네임 변경</button>
+          <button class="btn-logout" onclick="logoutAccount()">로그아웃</button>
+        </div>
       </div>
 
       <div class="nick-editor" id="nick-editor">
-        <input type="text" class="nick-input" id="nick-input" maxlength="10" placeholder="닉네임 입력 (최대 10자)">
-        <button class="btn-nick-save" onclick="saveNickname()">적용</button>
+        <div class="nick-row">
+          <input type="text" class="nick-input" id="nick-input" maxlength="10" placeholder="새 닉네임 (2~10자, 중복 불가)">
+          <button class="btn-nick-save" onclick="saveNickname()">변경</button>
+        </div>
+        <div class="nick-msg" id="nick-msg"></div>
       </div>
 
       <div class="ranking-list" id="ranking-list">
@@ -921,26 +1070,9 @@
     { icon: '7️⃣', weight: 4 }
   ];
 
-  function getOrCreatePlayerId() {
-    let uid = localStorage.getItem('mega_slot_uid');
-    if (!uid) {
-      uid = 'user_' + Math.random().toString(36).substring(2, 10);
-      localStorage.setItem('mega_slot_uid', uid);
-    }
-    return uid;
-  }
-
-  function getOrCreatePlayerName() {
-    let name = localStorage.getItem('mega_slot_nickname');
-    if (!name) {
-      name = '유저_' + Math.floor(1000 + Math.random() * 9000);
-      localStorage.setItem('mega_slot_nickname', name);
-    }
-    return name;
-  }
-
-  const playerId = getOrCreatePlayerId();
-  let playerName = getOrCreatePlayerName();
+  let playerId = localStorage.getItem('mega_slot_uid') || '';
+  let playerName = localStorage.getItem('mega_slot_nickname') || '';
+  let playerPassword = localStorage.getItem('mega_slot_pw') || '';
 
   let credits = parseInt(localStorage.getItem('mega_slot_credits'));
   if (isNaN(credits)) credits = 10000;
@@ -954,7 +1086,19 @@
   let countUpFrame = null;
   let prevRankMap = {};
   let serverPlayers = {};
-  let hasPlayedOnce = localStorage.getItem('mega_slot_played') === 'true';
+  let isLoggedIn = false;
+
+  function normalizeNick(str) {
+    return String(str || '').trim().toLowerCase();
+  }
+
+  async function hashPassword(pw) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode('ROYAL_SALT_' + pw);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  }
 
   function initAudio() {
     if (!audioCtx) {
@@ -1081,11 +1225,165 @@
     }
   }
 
+  async function handleAuthSubmit() {
+    const nickInput = document.getElementById('auth-nick').value.trim();
+    const pwInput = document.getElementById('auth-pw').value.trim();
+    const errEl = document.getElementById('auth-error');
+    const btn = document.getElementById('auth-submit');
+
+    errEl.innerText = '';
+
+    if (nickInput.length < 2 || nickInput.length > 10) {
+      errEl.innerText = '닉네임은 2자 이상 10자 이하로 입력해주세요.';
+      return;
+    }
+    if (pwInput.length < 4) {
+      errEl.innerText = '비밀번호는 4자 이상 입력해주세요.';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = '확인 중...';
+
+    try {
+      const res = await fetch(`${FIREBASE_DB_URL}/leaderboard.json`);
+      if (!res.ok) throw new Error('DB 연결 실패');
+      const data = (await res.json()) || {};
+      serverPlayers = data;
+
+      const pwHash = await hashPassword(pwInput);
+      const targetNorm = normalizeNick(nickInput);
+
+      let matchedUid = null;
+      for (const uid of Object.keys(data)) {
+        if (normalizeNick(data[uid].name) === targetNorm) {
+          matchedUid = uid;
+          break;
+        }
+      }
+
+      if (matchedUid) {
+        const existingUser = data[matchedUid];
+        if (existingUser.pwHash && existingUser.pwHash !== pwHash) {
+          errEl.innerText = '이미 사용 중인 닉네임이거나 비밀번호가 틀립니다.';
+          btn.disabled = false;
+          btn.innerText = '입장하기';
+          return;
+        }
+        playerId = matchedUid;
+        playerName = existingUser.name;
+        playerPassword = pwHash;
+        credits = isNaN(Number(existingUser.credits)) ? 10000 : Number(existingUser.credits);
+
+        if (!existingUser.pwHash) {
+          existingUser.pwHash = pwHash;
+          await fetch(`${FIREBASE_DB_URL}/leaderboard/${playerId}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(existingUser)
+          });
+        }
+      } else {
+        playerId = 'user_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 6);
+        playerName = nickInput;
+        playerPassword = pwHash;
+        credits = 10000;
+
+        const newRecord = {
+          name: playerName,
+          pwHash: playerPassword,
+          credits: credits,
+          updatedAt: Date.now()
+        };
+        serverPlayers[playerId] = newRecord;
+
+        await fetch(`${FIREBASE_DB_URL}/leaderboard/${playerId}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newRecord)
+        });
+      }
+
+      localStorage.setItem('mega_slot_uid', playerId);
+      localStorage.setItem('mega_slot_nickname', playerName);
+      localStorage.setItem('mega_slot_pw', playerPassword);
+      localStorage.setItem('mega_slot_credits', credits);
+
+      isLoggedIn = true;
+      document.getElementById('auth-modal').classList.add('hidden');
+      document.getElementById('credit-display').innerText = credits.toLocaleString();
+      document.getElementById('bet-display').innerText = bet.toLocaleString();
+      setSyncStatus(true, 'LIVE DB');
+      renderRanking();
+      playWinSound(false);
+    } catch (err) {
+      errEl.innerText = '서버 연결에 실패했습니다. 잠시 후 다시 시도하세요.';
+    } finally {
+      btn.disabled = false;
+      btn.innerText = '입장하기';
+    }
+  }
+
+  document.getElementById('auth-pw').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleAuthSubmit();
+  });
+
+  document.getElementById('auth-nick').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('auth-pw').focus();
+  });
+
+  async function tryAutoLogin() {
+    if (!playerId || !playerName || !playerPassword) {
+      document.getElementById('auth-modal').classList.remove('hidden');
+      return;
+    }
+
+    try {
+      const res = await fetch(`${FIREBASE_DB_URL}/leaderboard.json`);
+      if (!res.ok) throw new Error('DB Error');
+      const data = (await res.json()) || {};
+      serverPlayers = data;
+
+      const me = data[playerId];
+      if (me && me.pwHash === playerPassword) {
+        playerName = me.name;
+        credits = isNaN(Number(me.credits)) ? 10000 : Number(me.credits);
+        localStorage.setItem('mega_slot_nickname', playerName);
+        localStorage.setItem('mega_slot_credits', credits);
+
+        isLoggedIn = true;
+        document.getElementById('auth-modal').classList.add('hidden');
+        document.getElementById('credit-display').innerText = credits.toLocaleString();
+        setSyncStatus(true, 'LIVE DB');
+        renderRanking();
+        return;
+      }
+    } catch (e) {}
+
+    logoutAccount();
+  }
+
+  function logoutAccount() {
+    isLoggedIn = false;
+    playerId = '';
+    playerName = '';
+    playerPassword = '';
+    localStorage.removeItem('mega_slot_uid');
+    localStorage.removeItem('mega_slot_nickname');
+    localStorage.removeItem('mega_slot_pw');
+    localStorage.removeItem('mega_slot_credits');
+    document.getElementById('auth-nick').value = '';
+    document.getElementById('auth-pw').value = '';
+    document.getElementById('auth-error').innerText = '';
+    document.getElementById('auth-modal').classList.remove('hidden');
+  }
+
   async function syncScoreToFirebase() {
-    if (!hasPlayedOnce) return;
+    if (!isLoggedIn || !playerId) return;
 
     serverPlayers[playerId] = {
       name: playerName,
+      pwHash: playerPassword,
       credits: credits,
       updatedAt: Date.now()
     };
@@ -1105,6 +1403,8 @@
   }
 
   async function fetchLeaderboardFromFirebase() {
+    if (!isLoggedIn) return;
+
     try {
       const res = await fetch(`${FIREBASE_DB_URL}/leaderboard.json`);
       if (!res.ok) throw new Error('DB Read Error');
@@ -1117,8 +1417,6 @@
       }
 
       if (serverPlayers[playerId]) {
-        hasPlayedOnce = true;
-        localStorage.setItem('mega_slot_played', 'true');
         const dbCredits = Number(serverPlayers[playerId].credits);
         const dbName = serverPlayers[playerId].name;
 
@@ -1151,6 +1449,8 @@
   function toggleNickEditor() {
     const editor = document.getElementById('nick-editor');
     const input = document.getElementById('nick-input');
+    const msg = document.getElementById('nick-msg');
+    msg.innerText = '';
     editor.classList.toggle('open');
     if (editor.classList.contains('open')) {
       input.value = playerName;
@@ -1158,15 +1458,46 @@
     }
   }
 
-  function saveNickname() {
+  async function saveNickname() {
     const input = document.getElementById('nick-input');
+    const msg = document.getElementById('nick-msg');
     const val = input.value.trim();
-    if (val) {
+    msg.innerText = '';
+
+    if (val.length < 2 || val.length > 10) {
+      msg.innerText = '닉네임은 2~10자로 입력해주세요.';
+      return;
+    }
+
+    if (normalizeNick(val) === normalizeNick(playerName)) {
       playerName = val;
       localStorage.setItem('mega_slot_nickname', playerName);
-      hasPlayedOnce = true;
-      localStorage.setItem('mega_slot_played', 'true');
+      document.getElementById('nick-editor').classList.remove('open');
+      syncScoreToFirebase();
+      return;
     }
+
+    try {
+      const res = await fetch(`${FIREBASE_DB_URL}/leaderboard.json`);
+      if (res.ok) {
+        const latestData = (await res.json()) || {};
+        serverPlayers = latestData;
+      }
+    } catch (e) {}
+
+    const targetNorm = normalizeNick(val);
+    const isDuplicate = Object.keys(serverPlayers).some(
+      uid => uid !== playerId && normalizeNick(serverPlayers[uid].name) === targetNorm
+    );
+
+    if (isDuplicate) {
+      msg.innerText = '이미 다른 유저가 사용 중인 닉네임입니다!';
+      playLoseSound();
+      return;
+    }
+
+    playerName = val;
+    localStorage.setItem('mega_slot_nickname', playerName);
     document.getElementById('nick-editor').classList.remove('open');
     playTone(660, 'sine', 0.08, 0.12);
     syncScoreToFirebase();
@@ -1194,7 +1525,7 @@
     });
 
     if (topList.length === 0) {
-      listEl.innerHTML = '<div class="rank-empty">레버를 당겨 첫 랭킹에 등록해 보세요!</div>';
+      listEl.innerHTML = '<div class="rank-empty">등록된 플레이어가 없습니다.</div>';
       return;
     }
 
@@ -1246,7 +1577,7 @@
   }, 2500);
 
   function adjustBet(delta) {
-    if (isSpinning) return;
+    if (isSpinning || !isLoggedIn) return;
     hideJackpotOverlay();
     playTone(440, 'sine', 0.07, 0.12);
     let nextBet = bet + delta;
@@ -1258,7 +1589,7 @@
   }
 
   function setMaxBet() {
-    if (isSpinning) return;
+    if (isSpinning || !isLoggedIn) return;
     hideJackpotOverlay();
     playTone(580, 'sine', 0.09, 0.15);
     bet = Math.min(10000, Math.max(500, credits));
@@ -1266,7 +1597,7 @@
   }
 
   function freeRefill() {
-    if (isSpinning) return;
+    if (isSpinning || !isLoggedIn) return;
     if (credits >= 10) {
       playLoseSound();
       showBanner("보유 크레딧이 10 미만일 때만 무료 충전됩니다.", false);
@@ -1352,13 +1683,13 @@
   let dragStartY = null;
 
   leverEl.addEventListener('pointerdown', (e) => {
-    if (isSpinning) return;
+    if (isSpinning || !isLoggedIn) return;
     dragStartY = e.clientY;
     leverEl.setPointerCapture(e.pointerId);
   });
 
   leverEl.addEventListener('pointermove', (e) => {
-    if (dragStartY === null || isSpinning) return;
+    if (dragStartY === null || isSpinning || !isLoggedIn) return;
     const dy = Math.max(0, Math.min(90, e.clientY - dragStartY));
     const angle = (dy / 90) * 150;
     leverArmEl.style.transition = 'none';
@@ -1377,13 +1708,13 @@
     dragStartY = null;
     leverArmEl.style.transition = '';
     leverArmEl.style.transform = '';
-    if (dy < 55 && !isSpinning) {
+    if (dy < 55 && !isSpinning && isLoggedIn) {
       triggerSpin();
     }
   });
 
   function triggerSpin() {
-    if (isSpinning) return;
+    if (isSpinning || !isLoggedIn) return;
     hideJackpotOverlay();
     clearPayHighlights();
 
@@ -1392,9 +1723,6 @@
       showBanner("크레딧이 부족합니다! 하단 무료 충전을 이용하세요.", false);
       return;
     }
-
-    hasPlayedOnce = true;
-    localStorage.setItem('mega_slot_played', 'true');
 
     isSpinning = true;
     credits -= bet;
@@ -1605,7 +1933,7 @@
   initReels();
   document.getElementById('credit-display').innerText = credits.toLocaleString();
   document.getElementById('bet-display').innerText = bet.toLocaleString();
-  fetchLeaderboardFromFirebase();
+  tryAutoLogin();
 </script>
 </body>
 </html>
